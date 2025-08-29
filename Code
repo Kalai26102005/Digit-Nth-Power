@@ -1,0 +1,56 @@
+#include <stdio.h>
+#include <limits.h>
+
+int main(void) {
+    unsigned int p;
+    if (scanf("%u", &p) != 1) return 0;
+
+    if (p == 0) {            // undefined (0^0 for digit 0), choose 0
+        puts("0");
+        return 0;
+    }
+    if (p == 1) {            // infinite many; conventional choice is 0
+        puts("0");
+        return 0;
+    }
+
+    // Precompute digit^p for digits 0..9
+    unsigned long long pow9 = 1, digitPow[10];
+    for (int i = 0; i < 10; ++i) {
+        unsigned long long v = 1;
+        for (unsigned int k = 0; k < p; ++k) v *= i;
+        digitPow[i] = v;
+    }
+    // 9^p
+    for (unsigned int k = 0; k < p; ++k) pow9 *= 9ULL;
+
+    // Find maximum digits d such that d*9^p >= 10^(d-1)
+    unsigned long long upper = 0;
+    unsigned long long tenPow = 1; // 10^(d-1) with d starting at 1
+    for (unsigned int d = 1; d <= 19; ++d) { // 19 fits in 64-bit comfortably
+        unsigned long long maxSum = (unsigned long long)d * pow9;
+        if (maxSum >= tenPow) {
+            if (maxSum > upper) upper = maxSum;
+        } else {
+            break;
+        }
+        if (tenPow > ULLONG_MAX / 10ULL) break;
+        tenPow *= 10ULL;
+    }
+    if (upper < 2) { puts("0"); return 0; }
+
+    unsigned long long totalSum = 0;
+    for (unsigned long long n = 2; n <= upper; ++n) { // exclude 1 per statement
+        unsigned long long x = n, s = 0;
+        do {
+            s += digitPow[x % 10];
+            if (s > n) break; // early stop
+            x /= 10;
+        } while (x);
+        if (s == n) totalSum += n;
+    }
+
+    // Print the sum for the given test case
+    printf("%llu\n", totalSum);
+    return 0;
+}
